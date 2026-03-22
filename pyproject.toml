@@ -1,0 +1,19 @@
+[project]
+name = "scri-kitty"
+version = "0.1.0"
+description = "Unified FastAPI homepage for Scri-Kitty tools"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi",
+    "uvicorn",
+    "jinja2",
+    "python-multipart",
+    "pillow",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest",
+    "httpx",
+]

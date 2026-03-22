@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="app-content">
+  <div class="tool-page">
+    
+    <!-- Tool Header -->
+    <header class="tool-page__header">
+      <div class="tool-page__icon">📰</div>
+      <h1 class="tool-page__title">Noise Generator</h1>
+    </header>
+    
+    <!-- Tool Content -->
+    <div class="tool-page__content">
+      
+      <!-- Settings Section -->
+      <section class="tool-page__section">
+        <h2 class="tool-page__section-title">Settings</h2>
+        
+        <div class="m3-text-field">
+          <input type="number" id="width-input" class="m3-text-field__input" 
+                 placeholder=" " value="150" min="10" max="2000">
+          <label class="m3-text-field__label">Width (px)</label>
+        </div>
+        
+        <div class="m3-text-field">
+          <input type="number" id="height-input" class="m3-text-field__input" 
+                 placeholder=" " value="150" min="10" max="2000">
+          <label class="m3-text-field__label">Height (px)</label>
+        </div>
+        
+        <div class="m3-text-field">
+          <input type="number" id="quality-input" class="m3-text-field__input" 
+                 placeholder=" " value="60" min="1" max="100">
+          <label class="m3-text-field__label">Quality (1-100)</label>
+        </div>
+        
+        <button id="generate-btn" class="m3-button m3-button--filled m3-mt-2">
+          <span class="material-symbols-outlined">grain</span>
+          Generate Noise Texture
+        </button>
+      </section>
+      
+      <!-- Preview Section -->
+      <section class="tool-page__section">
+        <h2 class="tool-page__section-title">Preview</h2>
+        
+        <div id="preview-area" class="result-area">
+          <p class="result-area__empty">Click "Generate" to create a noise texture</p>
+        </div>
+      </section>
+      
+    </div>
+    
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const snackbar = new window.ScriKitty.Snackbar();
+
+const generateBtn = document.getElementById('generate-btn');
+const widthInput = document.getElementById('width-input');
+const heightInput = document.getElementById('height-input');
+const qualityInput = document.getElementById('quality-input');
+const previewArea = document.getElementById('preview-area');
+
+generateBtn.addEventListener('click', async () => {
+  const width = parseInt(widthInput.value) || 150;
+  const height = parseInt(heightInput.value) || 150;
+  const quality = parseInt(qualityInput.value) || 60;
+  
+  // Validate inputs
+  if (width < 10 || width > 2000) {
+    snackbar.show('Width must be between 10 and 2000');
+    return;
+  }
+  if (height < 10 || height > 2000) {
+    snackbar.show('Height must be between 10 and 2000');
+    return;
+  }
+  if (quality < 1 || quality > 100) {
+    snackbar.show('Quality must be between 1 and 100');
+    return;
+  }
+  
+  // Show loading state
+  generateBtn.disabled = true;
+  previewArea.innerHTML = `
+    <div class="loading-container">
+      <div class="m3-progress-circular">
+        <svg viewBox="0 0 48 48">
+          <circle class="m3-progress-circular__circle" cx="24" cy="24" r="20"></circle>
+        </svg>
+      </div>
+      <p class="loading-container__text">Generating noise texture...</p>
+    </div>
+  `;
+  
+  try {
+    const params = new URLSearchParams({ width, height, quality });
+    const response = await fetch(`/tools/noise-gen/api/generate?${params}`, {
+      method: 'POST',
+    });
+    
+    const result = await response.json();
+    
+    if (result.success) {
+      previewArea.innerHTML = `
+        <div class="result-area">
+          <img src="${result.output_url}" alt="Generated noise" class="result-area__preview" 
+               style="max-width: 100%; border-radius: 8px;">
+          <div class="m3-mt-3 m3-flex m3-gap-2 m3-justify-center">
+            <a href="${result.output_url}" download class="m3-button m3-button--filled">
+              <span class="material-symbols-outlined">download</span>
+              Download WEBP
+            </a>
+          </div>
+          <p class="m3-mt-2" style="color: var(--md-sys-color-on-surface-variant);">
+            Size: ${formatSize(result.size)}
+          </p>
+        </div>
+      `;
+      snackbar.show('Noise texture generated successfully!');
+    } else {
+      previewArea.innerHTML = `
+        <div class="error-state">
+          <div class="error-state__title">Generation Failed</div>
+          <div class="error-state__message">${result.message}</div>
+        </div>
+      `;
+      snackbar.show('Generation failed: ' + result.message);
+    }
+  } catch (error) {
+    previewArea.innerHTML = `
+      <div class="error-state">
+        <div class="error-state__title">Error</div>
+        <div class="error-state__message">${error.message}</div>
+      </div>
+    `;
+    snackbar.show('Generation failed: ' + error.message);
+  } finally {
+    generateBtn.disabled = false;
+  }
+});
+
+function formatSize(bytes) {
+  if (bytes < 1024) return bytes + ' B';
+  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+  return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+}
+</script>
+{% endblock %}

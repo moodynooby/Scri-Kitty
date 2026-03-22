@@ -1,0 +1,200 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="app-content">
+  <div class="tool-page">
+    
+    <!-- Tool Header -->
+    <header class="tool-page__header">
+      <div class="tool-page__icon">🖼️</div>
+      <h1 class="tool-page__title">Depixelize</h1>
+    </header>
+    
+    <!-- Tool Content -->
+    <div class="tool-page__content">
+      
+      <!-- Upload Section -->
+      <section class="tool-page__section">
+        <h2 class="tool-page__section-title">Upload Pixelated Image</h2>
+        
+        <!-- Drop Zone -->
+        <div class="upload-area" id="upload-dropzone">
+          <div class="upload-area__icon">
+            <span class="material-symbols-outlined">upload_file</span>
+          </div>
+          <p class="upload-area__text">Click or drag image here to upload</p>
+          <p class="upload-area__hint">Supported formats: PNG, JPG, WEBP</p>
+        </div>
+        
+        <input type="file" id="file-input" accept="image/*" class="m3-sr-only">
+        
+        <!-- Uploaded Image Preview -->
+        <div id="uploaded-preview" class="m3-mt-4"></div>
+        
+        <!-- Search Image Selection -->
+        <div class="m3-mt-4">
+          <h3 class="tool-page__section-title" style="font-size: 1rem;">Search Image</h3>
+          <div class="m3-flex m3-flex-col m3-gap-2">
+            <label class="m3-chip m3-chip--selected" style="cursor: pointer;">
+              <input type="radio" name="search-image" value="debruinseq_notepad_Windows10_closeAndSpaced.png" checked hidden>
+              <span>Notepad (Windows 10)</span>
+            </label>
+            <label class="m3-chip" style="cursor: pointer;">
+              <input type="radio" name="search-image" value="debruin_sublime_Linux_small.png" hidden>
+              <span>Sublime Text (Linux)</span>
+            </label>
+          </div>
+        </div>
+        
+        <!-- Process Button -->
+        <div class="m3-mt-4">
+          <button id="process-btn" class="m3-button m3-button--filled" disabled>
+            <span class="material-symbols-outlined">auto_fix_high</span>
+            Depixelize
+          </button>
+        </div>
+      </section>
+      
+      <!-- Result Section -->
+      <section class="tool-page__section">
+        <h2 class="tool-page__section-title">Result</h2>
+        
+        <div id="result-area" class="result-area">
+          <p class="result-area__empty">No result yet. Upload an image and click "Depixelize"</p>
+        </div>
+      </section>
+      
+    </div>
+    
+  </div>
+</div>
+
+<!-- Loading Dialog -->
+<div id="loading-dialog" class="m3-dialog-overlay" style="display: none;">
+  <div class="m3-dialog" style="text-align: center;">
+    <div class="loading-container">
+      <div class="m3-progress-circular">
+        <svg viewBox="0 0 48 48">
+          <circle class="m3-progress-circular__circle" cx="24" cy="24" r="20"></circle>
+        </svg>
+      </div>
+      <p class="loading-container__text">Depixelizing image...</p>
+      <p class="loading-container__text" style="font-size: 0.875rem; margin-top: 8px;">
+        This may take up to 2 minutes
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const snackbar = new window.ScriKitty.Snackbar();
+
+const dropZone = document.getElementById('upload-dropzone');
+const fileInput = document.getElementById('file-input');
+const uploadedPreview = document.getElementById('uploaded-preview');
+const processBtn = document.getElementById('process-btn');
+const resultArea = document.getElementById('result-area');
+const loadingDialog = document.getElementById('loading-dialog');
+
+let uploadedFile = null;
+
+window.ScriKitty.initFileUpload({
+  dropZone,
+  input: fileInput,
+  onFilesSelected: handleFileSelected,
+});
+
+function handleFileSelected(files) {
+  const file = files[0];
+  if (!file) return;
+  
+  uploadedFile = file;
+  
+  // Show preview
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    uploadedPreview.innerHTML = `
+      <div class="m3-flex m3-flex-col m3-gap-2">
+        <img src="${e.target.result}" alt="Uploaded" 
+             style="max-width: 100%; max-height: 300px; border-radius: 8px; box-shadow: var(--md-sys-elevation-2);">
+        <div class="m3-chip">
+          <span class="material-symbols-outlined" style="font-size: 16px;">image</span>
+          <span>${file.name}</span>
+          <span style="font-size: 12px; opacity: 0.7;">(${formatSize(file.size)})</span>
+        </div>
+      </div>
+    `;
+    processBtn.disabled = false;
+  };
+  reader.readAsDataURL(file);
+}
+
+processBtn.addEventListener('click', async () => {
+  if (!uploadedFile) return;
+  
+  // Get selected search image
+  const searchImage = document.querySelector('input[name="search-image"]:checked')?.value || 
+                      'debruinseq_notepad_Windows10_closeAndSpaced.png';
+  
+  // Show loading
+  loadingDialog.style.display = 'flex';
+  requestAnimationFrame(() => loadingDialog.classList.add('m3-dialog-overlay--visible'));
+  
+  try {
+    const formData = new FormData();
+    formData.append('image', uploadedFile);
+    formData.append('search_image', searchImage);
+    
+    const response = await fetch('/tools/depixelize/api/process', {
+      method: 'POST',
+      body: formData,
+    });
+    
+    const result = await response.json();
+    
+    if (result.success) {
+      resultArea.innerHTML = `
+        <div class="result-area">
+          <img src="${result.output_url}" alt="Depixelized result" 
+               class="result-area__preview" style="max-width: 100%;">
+          <div class="m3-mt-3 m3-flex m3-gap-2 m3-justify-center">
+            <a href="${result.output_url}" download class="m3-button m3-button--filled">
+              <span class="material-symbols-outlined">download</span>
+              Download Result
+            </a>
+          </div>
+        </div>
+      `;
+      snackbar.show('Depixelization completed successfully!');
+    } else {
+      resultArea.innerHTML = `
+        <div class="error-state">
+          <div class="error-state__title">Depixelization Failed</div>
+          <div class="error-state__message">${result.message}</div>
+        </div>
+      `;
+      snackbar.show('Depixelization failed: ' + result.message);
+    }
+  } catch (error) {
+    resultArea.innerHTML = `
+      <div class="error-state">
+        <div class="error-state__title">Error</div>
+        <div class="error-state__message">${error.message}</div>
+      </div>
+    `;
+    snackbar.show('Depixelization failed: ' + error.message);
+  } finally {
+    loadingDialog.classList.remove('m3-dialog-overlay--visible');
+    setTimeout(() => loadingDialog.style.display = 'none', 300);
+  }
+});
+
+function formatSize(bytes) {
+  if (bytes < 1024) return bytes + ' B';
+  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+  return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+}
+</script>
+{% endblock %}
