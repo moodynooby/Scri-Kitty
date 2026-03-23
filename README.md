@@ -1,53 +1,42 @@
 # Scri-Kitty
 
-A unified FastAPI-based homepage for managing multiple tools and scripts, featuring a modern Material Design 3 (M3) interface with a custom green theme.
+A unified toolkit for everyday tasks, featuring a clean Streamlit interface with a custom green theme.
 
 ## Features
 
-- 🎨 **Material Design 3 UI** - Modern, responsive interface with custom green theme (#006A4E)
-- 🔧 **Extensible Architecture** - Easy to add new tools as modular routes
+- 🎨 **Clean UI** - Modern, responsive interface with custom green theme (#006A4E)
+- 🔧 **Extensible Architecture** - Easy to add new tools as modular pages
 - 📱 **Responsive Design** - Works on desktop, tablet, and mobile
-- 🌙 **Dark Mode Support** - Automatic theme switching based on system preference
-- 📚 **Auto API Documentation** - Interactive Swagger UI at `/docs`
+- 🧹 **Auto Cleanup** - Temporary files automatically cleaned up after 1 hour
 
 ## Available Tools
 
-| Tool | Description | Route |
-|------|-------------|-------|
-| 📄 PPT to PDF | Convert PowerPoint and Word files to PDF | `/tools/ppt-to-pdf` |
-| 🖼️ Depixelize | Recover text from pixelated images | `/tools/depixelize` |
-| 📰 Noise Generator | Generate newspaper grain/noise textures | `/tools/noise-gen` |
+| Tool | Description | Icon |
+|------|-------------|------|
+| 📄 PPT to PDF | Convert PowerPoint and Word files to PDF | `pages/1_📄_PPT_to_PDF.py` |
+| 🖼️ Depixelize | Recover text from pixelated images | `pages/2_🖼️_Depixelize.py` |
+| 📰 Noise Generator | Generate newspaper grain/noise textures | `pages/3_📰_Noise_Generator.py` |
 
 ## Project Structure
 
 ```
 Scri-Kitty/
-├── main.py                      # FastAPI application entry point
-├── config.py                    # Tool registry and configuration
-├── routes/
-│   ├── home.py                  # Homepage dashboard
-│   ├── ppt_to_pdf.py            # PPT to PDF converter routes
-│   ├── depixelize.py            # Depixelization tool routes
-│   └── noise_gen.py             # Noise generator routes
-├── services/
-│   ├── Depixelization_poc/      # Depixelization scripts
-│   └── ppt-to-pdf/              # PPT conversion scripts
-├── static/
-│   ├── css/
-│   │   ├── m3-tokens.css        # M3 design tokens (colors, typography)
-│   │   ├── components.css       # M3 component styles
-│   │   └── main.css             # Layout and utility styles
-│   └── js/
-│       └── main.js              # Component interactions
-├── templates/
-│   ├── base.html                # Base layout with app bar and nav drawer
-│   ├── home.html                # Dashboard homepage
-│   └── tools/
-│       ├── ppt_to_pdf.html
-│       ├── depixelize.html
-│       └── noise_gen.html
+├── app.py                          # Streamlit main dashboard
+├── pages/                          # Tool pages (Streamlit multipage)
+│   ├── 1_📄_PPT_to_PDF.py
+│   ├── 2_🖼️_Depixelize.py
+│   └── 3_📰_Noise_Generator.py
+├── backend/                        # Backend service layer
+│   ├── ppt_processor.py
+│   ├── depixelize_processor.py
+│   ├── noise_generator.py
+│   └── file_manager.py
+├── services/                       # External service scripts (e.g., depix.py)
+├── .streamlit/
+│   └── config.toml                 # Streamlit configuration
+├── config.py                       # Shared configuration
+├── utils.py                        # Shared utilities
 ├── pyproject.toml
-├── start.sh
 └── README.md
 ```
 
@@ -87,130 +76,117 @@ uv sync
 
 ## Running the Application
 
-### Using the start script (recommended)
-
 ```bash
-./start.sh
+uv run streamlit run app.py
 ```
 
-### Manual start
-
-```bash
-uv run uvicorn main:app --reload --host 0.0.0.0 --port 8000
-```
-
-## Accessing the Application
-
-Once running, open your browser and navigate to:
-
-- **Homepage**: http://localhost:8000
-- **API Documentation**: http://localhost:8000/docs
-- **Alternative API Docs**: http://localhost:8000/redoc
+The app will open in your browser at `http://localhost:8501`
 
 ## Adding a New Tool
 
-1. **Create the service** (if needed) in `services/`:
+1. **Create the backend service** in `backend/`:
 ```python
-# services/my_tool/processor.py
-def process_data(input_data: str) -> dict:
-    return {"result": "processed"}
+# backend/my_tool.py
+from pathlib import Path
+from dataclasses import dataclass
+
+@dataclass
+class MyResult:
+    success: bool
+    output: str
+
+class MyToolProcessor:
+    def __init__(self, output_dir: Path):
+        self.output_dir = output_dir
+        self.output_dir.mkdir(parents=True, exist_ok=True)
+    
+    def process(self, input_data: str) -> MyResult:
+        # Your processing logic
+        return MyResult(success=True, output="processed")
 ```
 
-2. **Create the routes** in `routes/`:
+2. **Create the page** in `pages/`:
 ```python
-# routes/my_tool.py
-from fastapi import APIRouter, Request
-from fastapi.responses import HTMLResponse
-from fastapi.templating import Jinja2Templates
+# pages/4_🔧_My_Tool.py
+import streamlit as st
+from backend.my_tool import MyToolProcessor
 
-router = APIRouter()
-templates = Jinja2Templates(directory="templates")
+st.set_page_config(page_title="My Tool", page_icon="🔧")
+st.title("🔧 My Tool")
 
-@router.get("/", response_class=HTMLResponse)
-async def my_tool_page(request: Request):
-    return templates.TemplateResponse("tools/my_tool.html", {"request": request})
+# Initialize processor
+if "processor" not in st.session_state:
+    st.session_state.processor = MyToolProcessor(Path("/tmp/my-tool"))
 
-@router.post("/api/process")
-async def process_api(data: dict):
-    # Your processing logic
-    return {"success": True}
+# Your UI here
+if st.button("Process"):
+    result = st.session_state.processor.process("input")
+    if result.success:
+        st.success("Done!")
 ```
 
-3. **Create the template** in `templates/tools/`:
-```html
-{% extends "base.html" %}
-{% block content %}
-<div class="tool-page">
-  <h1>My Tool</h1>
-  <!-- Your tool UI -->
-</div>
-{% endblock %}
+3. **Update the main dashboard** in `app.py`:
+```python
+TOOLS = [
+    # ... existing tools ...
+    {
+        "id": "my-tool",
+        "name": "My Tool",
+        "description": "Description of my tool",
+        "icon": "🔧",
+        "page": "pages/4_🔧_My_Tool.py",
+    },
+]
 ```
 
-4. **Register the tool** in `config.py`:
-```python
-ToolConfig(
-    id="my-tool",
-    name="My Tool",
-    description="Description of my tool",
-    icon="🔧",
-    route="/tools/my-tool",
-    external=False,
-    enabled=True,
-)
-```
-
-5. **Include the router** in `main.py`:
-```python
-from routes import my_tool
-app.include_router(my_tool.router, prefix="/tools/my-tool", tags=["my-tool"])
+4. **Add dependencies** to `pyproject.toml` if needed:
+```toml
+dependencies = [
+    "streamlit",
+    "pillow",
+    "numpy",
+    "my-new-dependency",  # Add here
+]
 ```
 
 ## Configuration
 
-Edit `config.py` to customize:
+Edit `.streamlit/config.toml` to customize:
 
-- `app_name`: Application name displayed in the UI
-- `host`: Server host (default: 0.0.0.0)
-- `port`: Server port (default: 8000)
-- `tools`: List of available tools
+- `primaryColor`: Theme color (default: #006A4E green)
+- `port`: Server port (default: 8501)
+- Other Streamlit settings
 
-## API Endpoints
+## How It Works
 
-### PPT to PDF
+### Architecture
 
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| POST | `/tools/ppt-to-pdf/api/upload` | Upload files |
-| POST | `/tools/ppt-to-pdf/api/convert` | Convert files to PDF |
-| GET | `/tools/ppt-to-pdf/api/files` | List converted files |
-| GET | `/tools/ppt-to-pdf/download/<filename>` | Download PDF |
-
-### Depixelize
-
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| POST | `/tools/depixelize/api/process` | Process pixelated image |
-| GET | `/tools/depixelize/download/<filename>` | Download result |
-
-### Noise Generator
-
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| POST | `/tools/noise-gen/api/generate` | Generate noise texture |
-| GET | `/tools/noise-gen/download/<filename>` | Download texture |
-
-## Theming
-
-The application uses Material Design 3 with a custom green theme. To customize colors, edit `static/css/m3-tokens.css`:
-
-```css
-:root {
-  --md-sys-color-primary: #006A4E;  /* Change this */
-  --md-sys-color-on-primary: #FFFFFF;
-  /* ... other tokens */
-}
 ```
+┌─────────────────────────────────────────┐
+│           Streamlit Frontend            │
+│  (app.py + pages/*.py)                  │
+├─────────────────────────────────────────┤
+│         Backend Service Layer           │
+│  (backend/*.py - pure Python logic)     │
+├─────────────────────────────────────────┤
+│         External Dependencies           │
+│  (LibreOffice, depix.py, etc.)          │
+└─────────────────────────────────────────┘
+```
+
+### Session Management
+
+- Each user session gets isolated temp directories
+- Files are stored in system temp folder under `scri-kitty/`
+- Automatic cleanup after 1 hour (configurable)
+
+### File Flow
+
+1. **Upload** → Session temp directory
+2. **Process** → Backend service processes file
+3. **Output** → Results stored in output directory
+4. **Download** → User downloads result
+5. **Cleanup** → Auto-deleted after TTL
 
 ## Troubleshooting
 
@@ -227,15 +203,9 @@ uv sync
 ```
 
 ### Port already in use
-Change the port in `config.py` or stop the process using port 8000.
+Change the port in `.streamlit/config.toml`:
+```toml
+[server]
+port = 8502
+```
 
-## License
-
-See LICENSE file for details.
-
-## Contributing
-
-1. Create a new branch for your feature
-2. Make your changes
-3. Test thoroughly
-4. Submit a pull request
