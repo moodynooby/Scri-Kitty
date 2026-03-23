@@ -31,7 +31,6 @@ Scri-Kitty/
 │   └── noise_gen.py             # Noise generator routes
 ├── services/
 │   ├── Depixelization_poc/      # Depixelization scripts
-│   ├── newspaper_noise/         # Noise generation scripts
 │   └── ppt-to-pdf/              # PPT conversion scripts
 ├── static/
 │   ├── css/

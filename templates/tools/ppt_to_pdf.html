@@ -6,7 +6,9 @@
     
     <!-- Tool Header -->
     <header class="tool-page__header">
-      <div class="tool-page__icon">📄</div>
+      <div class="tool-page__icon">
+        <i class="bi bi-file-earmark-pdf"></i>
+      </div>
       <h1 class="tool-page__title">PPT to PDF Converter</h1>
     </header>
     
@@ -20,7 +22,7 @@
         <!-- Drop Zone -->
         <div class="upload-area" id="upload-dropzone">
           <div class="upload-area__icon">
-            <span class="material-symbols-outlined">upload_file</span>
+            <i class="bi bi-cloud-upload"></i>
           </div>
           <p class="upload-area__text">Click or drag files here to upload</p>
           <p class="upload-area__hint">Supported formats: .ppt, .pptx, .doc, .docx (max 500MB)</p>
@@ -34,7 +36,7 @@
         <!-- Convert Button -->
         <div class="m3-mt-4 m3-flex m3-gap-2">
           <button id="convert-btn" class="m3-button m3-button--filled" disabled>
-            <span class="material-symbols-outlined">transform</span>
+            <i class="bi bi-arrow-repeat"></i>
             Convert to PDF
           </button>
           <button id="clear-btn" class="m3-button m3-button--tonal" disabled>
@@ -74,25 +76,26 @@
 
 {% block extra_js %}
 <script>
-const snackbar = new window.ScriKitty.Snackbar();
-const dialog = new window.ScriKitty.Dialog();
+document.addEventListener('DOMContentLoaded', () => {
+  const snackbar = new window.ScriKitty.Snackbar();
+  const dialog = new window.ScriKitty.Dialog();
 
-let uploadedFiles = [];
+  let uploadedFiles = [];
 
-// Initialize file upload
-const dropZone = document.getElementById('upload-dropzone');
-const fileInput = document.getElementById('file-input');
-const uploadedFilesContainer = document.getElementById('uploaded-files');
-const convertBtn = document.getElementById('convert-btn');
-const clearBtn = document.getElementById('clear-btn');
-const resultsArea = document.getElementById('results-area');
-const loadingDialog = document.getElementById('loading-dialog');
+  // Initialize file upload
+  const dropZone = document.getElementById('upload-dropzone');
+  const fileInput = document.getElementById('file-input');
+  const uploadedFilesContainer = document.getElementById('uploaded-files');
+  const convertBtn = document.getElementById('convert-btn');
+  const clearBtn = document.getElementById('clear-btn');
+  const resultsArea = document.getElementById('results-area');
+  const loadingDialog = document.getElementById('loading-dialog');
 
-window.ScriKitty.initFileUpload({
-  dropZone,
-  input: fileInput,
-  onFilesSelected: handleFilesSelected,
-});
+  window.ScriKitty.initFileUpload({
+    dropZone,
+    input: fileInput,
+    onFilesSelected: handleFilesSelected,
+  });
 
 async function handleFilesSelected(files) {
   const formData = new FormData();
@@ -137,12 +140,12 @@ function renderUploadedFiles() {
     <div class="m3-flex m3-flex-col m3-gap-2">
       ${uploadedFiles.map(file => `
         <div class="m3-chip">
-          <span class="material-symbols-outlined" style="font-size: 16px;">description</span>
+          <i class="bi bi-file-earmark-text" style="font-size: 16px;"></i>
           <span>${file.name}</span>
           <span style="font-size: 12px; opacity: 0.7;">(${(file.size / 1024 / 1024).toFixed(2)} MB)</span>
           <button class="m3-icon-button" style="width: 24px; height: 24px; font-size: 16px;" 
                   onclick="removeFile('${file.id}')">
-            <span class="material-symbols-outlined">close</span>
+            <i class="bi bi-x-lg"></i>
           </button>
         </div>
       `).join('')}
@@ -212,12 +215,12 @@ function renderResults(result) {
       html += `
         <div class="m3-chip m3-chip--selected" style="justify-content: space-between;">
           <div class="m3-flex m3-items-center m3-gap-2">
-            <span class="material-symbols-outlined">check_circle</span>
+            <i class="bi bi-check-circle"></i>
             <span>${file.name} → ${file.pdf_name}</span>
           </div>
           <a href="/tools/ppt-to-pdf/download/${file.pdf_name}" 
              class="m3-button m3-button--tonal" style="height: 32px;">
-            <span class="material-symbols-outlined">download</span>
+            <i class="bi bi-download"></i>
             Download
           </a>
         </div>
@@ -230,7 +233,7 @@ function renderResults(result) {
       html += `
         <div class="error-state" style="margin-top: 0;">
           <div class="m3-flex m3-items-center m3-gap-2">
-            <span class="material-symbols-outlined">error</span>
+            <i class="bi bi-x-circle"></i>
             <div>
               <div class="error-state__title">${file.name}</div>
               <div class="error-state__message">${file.error}</div>
@@ -244,5 +247,7 @@ function renderResults(result) {
   html += '</div>';
   resultsArea.innerHTML = html;
 }
+
+});
 </script>
 {% endblock %}

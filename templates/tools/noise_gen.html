@@ -6,7 +6,9 @@
     
     <!-- Tool Header -->
     <header class="tool-page__header">
-      <div class="tool-page__icon">📰</div>
+      <div class="tool-page__icon">
+        <i class="bi bi-fingerprint"></i>
+      </div>
       <h1 class="tool-page__title">Noise Generator</h1>
     </header>
     
@@ -36,7 +38,7 @@
         </div>
         
         <button id="generate-btn" class="m3-button m3-button--filled m3-mt-2">
-          <span class="material-symbols-outlined">grain</span>
+          <i class="bi bi-fingerprint"></i>
           Generate Noise Texture
         </button>
       </section>
@@ -113,7 +115,7 @@ generateBtn.addEventListener('click', async () => {
                style="max-width: 100%; border-radius: 8px;">
           <div class="m3-mt-3 m3-flex m3-gap-2 m3-justify-center">
             <a href="${result.output_url}" download class="m3-button m3-button--filled">
-              <span class="material-symbols-outlined">download</span>
+              <i class="bi bi-download"></i>
               Download WEBP
             </a>
           </div>

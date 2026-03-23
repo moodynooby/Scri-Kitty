@@ -54,7 +54,7 @@ class AppConfig:
     """Application configuration."""
     app_name: str = "Scri-Kitty"
     debug: bool = True
-    host: str = "0.0.0.0"
+    host: str = "127.0.0.1"  # Localhost only for security
     port: int = 8000
     tools: list = None
 

@@ -10,6 +10,7 @@ dependencies = [
     "jinja2",
     "python-multipart",
     "pillow",
+    "numpy",
 ]
 
 [project.optional-dependencies]

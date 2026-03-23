@@ -4,22 +4,64 @@ import os
 import tempfile
 import uuid
 from pathlib import Path
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, Depends, Request, Query
 from fastapi.responses import HTMLResponse, FileResponse
 from fastapi.templating import Jinja2Templates
+from PIL import Image
+import numpy as np
 
-from services.newspaper_noise.generate_noise import generate_noise_texture
+from dependencies import get_templates_dep
 
 router = APIRouter()
-templates = Jinja2Templates(directory="templates")
 
 # Output directory for generated noise
 OUTPUT_DIR = Path(tempfile.gettempdir()) / "scri-kitty" / "noise-outputs"
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
+# Input validation limits
+MIN_DIMENSION = 10
+MAX_DIMENSION = 2000
+MIN_QUALITY = 1
+MAX_QUALITY = 100
+
+
+def safe_filename(filename: str) -> str:
+    """Sanitize filename to prevent path traversal attacks."""
+    # Remove any path components
+    name = Path(filename).name
+    # Replace dangerous characters
+    safe_name = "".join(c if c.isalnum() or c in '._-' else '_' for c in name)
+    # Ensure it doesn't start with a dot (hidden files)
+    if safe_name.startswith('.'):
+        safe_name = '_' + safe_name
+    return safe_name
+
+
+def generate_noise_texture(width: int, height: int, quality: int, output_path: str) -> dict:
+    """Generate a newspaper grain texture."""
+    try:
+        # Generate all pixels at once using NumPy
+        pixels = np.random.randint(200, 256, size=(height, width), dtype=np.uint8)
+        img = Image.fromarray(pixels, mode="L")
+        img.save(output_path, "WEBP", quality=quality)
+        size = os.path.getsize(output_path)
+
+        return {
+            'success': True,
+            'size': size,
+        }
+    except Exception as e:
+        return {
+            'success': False,
+            'error': str(e),
+        }
+
 
 @router.get("/", response_class=HTMLResponse)
-async def noise_gen_page(request: Request):
+async def noise_gen_page(
+    request: Request,
+    templates: Jinja2Templates = Depends(get_templates_dep),
+):
     """Render the noise generator page."""
     return templates.TemplateResponse(
         "tools/noise_gen.html",
@@ -32,7 +74,11 @@ async def noise_gen_page(request: Request):
 
 
 @router.post("/api/generate")
-async def generate_noise(width: int = 150, height: int = 150, quality: int = 60):
+async def generate_noise(
+    width: int = Query(default=150, ge=MIN_DIMENSION, le=MAX_DIMENSION, description="Image width in pixels"),
+    height: int = Query(default=150, ge=MIN_DIMENSION, le=MAX_DIMENSION, description="Image height in pixels"),
+    quality: int = Query(default=60, ge=MIN_QUALITY, le=MAX_QUALITY, description="WebP quality (1-100)"),
+):
     """Generate newspaper grain/noise texture."""
     try:
         unique_id = str(uuid.uuid4())[:8]
