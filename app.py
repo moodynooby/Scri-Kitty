@@ -80,6 +80,14 @@ TOOLS = [
         "icon": "📰",
         "page": "pages/3_📰_Noise_Generator.py",
     },
+        {
+        "id": "csv-to-json",
+        "name": "CSV to JSON",
+        "description": "MERGE AND CONSOLIDATE CSV TO JSON",
+        "icon": "📓",
+        "page": "pages/4_📊_CSV_Merger.py",
+    },
+
 ]
 
 # Header
