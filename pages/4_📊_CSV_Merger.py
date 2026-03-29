@@ -1,46 +1,38 @@
-import streamlit as st
-import os
+"""CSV Merger & JSON Converter."""
+
+import tempfile
 from pathlib import Path
+
+import streamlit as st
+
 from backend.csv_merger import process_csv_to_json
-from datetime import datetime
 
+st.set_page_config(
+    page_title="CSV Merger - Scri-Kitty",
+    page_icon="📊",
+    layout="wide",
+)
 
-st.title("CSV Merger & JSON Converter")
+st.title("📊 CSV Merger & JSON Converter")
+st.markdown("Merge multiple CSV files and convert to JSON format")
+st.divider()
 
-st.markdown("""
-This module merges multiple course CSV files and converts them to JSON format.
-The output follows the schema with sections, timeSlots, and metadata.
-""")
+st.subheader("📥 Upload CSV Files")
+uploaded_files = st.file_uploader(
+    "Upload CSV files to merge",
+    type=["csv"],
+    accept_multiple_files=True,
+    help="Upload one or more CSV files",
+)
 
-source_option = st.radio("Select source", ["Upload files", "Use local files"])
-
-uploaded_files = []
-local_files = []
-
-if source_option == "Upload files":
-    st.subheader("Upload CSV Files")
-    uploaded_files = st.file_uploader(
-        "Upload CSV files to merge", type=["csv"], accept_multiple_files=True
-    )
-    if uploaded_files:
-        st.write(f"Uploaded {len(uploaded_files)} files:")
+if uploaded_files:
+    st.success(f"✅ Uploaded {len(uploaded_files)} file(s)")
+    with st.expander("📁 View uploaded files"):
         for f in uploaded_files:
-            st.write(f"- {f.name}")
-else:
-    st.subheader("Select Local CSV Files")
-    csv_dir = Path("/home/manas/Desktop/Scri-Kitty")
-    csv_files = list(csv_dir.glob("*.csv"))
-    if csv_files:
-        selected_files = st.multiselect(
-            "Select CSV files to merge",
-            options=[f.name for f in csv_files],
-            default=[f.name for f in csv_files],
-        )
-        local_files = [str(csv_dir / f) for f in selected_files]
-    else:
-        st.warning("No CSV files found in the project directory")
+            st.markdown(f"- `{f.name}` ({f.size / 1024:.1f} KB)")
 
-st.subheader("Output Settings")
+st.divider()
+st.subheader("⚙️ Output Settings")
 
 col1, col2, col3 = st.columns(3)
 
@@ -55,65 +47,94 @@ with col3:
 
 output_filename = st.text_input("Output filename", value="courses.json")
 
-if st.button("Process & Convert"):
-    file_paths = []
+st.divider()
 
-    if source_option == "Upload files":
-        if not uploaded_files:
-            st.error("Please upload at least one CSV file")
-            st.stop()
-        temp_paths = []
-        for f in uploaded_files:
-            temp_path = f"/tmp/{f.name}"
-            with open(temp_path, "wb") as fp:
-                fp.write(f.getvalue())
-            temp_paths.append(temp_path)
-        file_paths = temp_paths
+if st.button(
+    "🔄 Process & Convert",
+    type="primary",
+    use_container_width=True,
+    disabled=not uploaded_files,
+):
+    if not uploaded_files:
+        st.error("Please upload at least one CSV file")
     else:
-        if not local_files:
-            st.error("Please select at least one CSV file")
-            st.stop()
-        file_paths = local_files
+        temp_paths = []
+        temp_dir = Path(tempfile.gettempdir()) / "scri-kitty" / "csv-merge"
+        temp_dir.mkdir(parents=True, exist_ok=True)
 
-    with st.spinner("Processing CSV files..."):
-        try:
-            output_path = f"/tmp/{output_filename}"
+        for f in uploaded_files:
+            temp_path = temp_dir / f.name
+            temp_path.write_bytes(f.getvalue())
+            temp_paths.append(str(temp_path))
 
-            result = process_csv_to_json(
-                file_paths=file_paths,
-                output_path=output_path,
-                version=version,
-                semester_id=semester_id,
-                semester_name=semester_name,
-            )
+        with st.status(
+            f"Processing {len(temp_paths)} file(s)...", expanded=True
+        ) as status:
+            try:
+                output_path = temp_dir / output_filename
 
-            st.success(f"Successfully processed {len(result['sections'])} sections!")
+                result = process_csv_to_json(
+                    file_paths=temp_paths,
+                    output_path=str(output_path),
+                    version=version,
+                    semester_id=semester_id,
+                    semester_name=semester_name,
+                )
 
-            st.subheader("Metadata")
-            col1, col2 = st.columns(2)
-            with col1:
-                st.metric("Total Sections", result["metadata"]["totalSections"])
-                st.metric("Total Courses", result["metadata"]["totalCourses"])
-            with col2:
-                st.metric("Min Credits", result["metadata"]["creditsRange"]["min"])
-                st.metric("Max Credits", result["metadata"]["creditsRange"]["max"])
+                status.update(
+                    label=f"✅ Processed {len(result['sections'])} sections",
+                    state="complete",
+                )
 
-            st.write("Subjects:", ", ".join(result["metadata"]["subjects"]))
+                col_a, col_b = st.columns(2)
+                with col_a:
+                    st.metric("Total Sections", result["metadata"]["totalSections"])
+                    st.metric("Total Courses", result["metadata"]["totalCourses"])
+                with col_b:
+                    st.metric("Min Credits", result["metadata"]["creditsRange"]["min"])
+                    st.metric("Max Credits", result["metadata"]["creditsRange"]["max"])
 
-            st.subheader("Preview (First 3 Sections)")
-            preview_sections = result["sections"][:3]
-            for section in preview_sections:
-                st.json(section)
+                st.markdown(
+                    f"**Subjects:** {', '.join(result['metadata']['subjects'])}"
+                )
 
-            with open(output_path, "r") as f:
-                json_content = f.read()
+                st.divider()
+                st.subheader("📋 Preview (First 3 Sections)")
+                for section in result["sections"][:3]:
+                    with st.expander(
+                        f"Section {section['sectionNumber']} - {section['courseCode']}"
+                    ):
+                        st.json(section)
 
-            st.download_button(
-                label="Download JSON",
-                data=json_content,
-                file_name=output_filename,
-                mime="application/json",
-            )
+                st.divider()
+                st.subheader("📥 Download")
 
-        except Exception as e:
-            st.error(f"Error: {str(e)}")
+                with open(output_path, "r") as f:
+                    json_content = f.read()
+
+                st.download_button(
+                    label="📥 Download JSON",
+                    data=json_content,
+                    file_name=output_filename,
+                    mime="application/json",
+                    use_container_width=True,
+                )
+
+            except Exception as e:
+                status.update(label=f"❌ Error: {str(e)}", state="error")
+                st.error(f"Processing failed: {str(e)}")
+
+st.divider()
+with st.expander("ℹ️ About this tool"):
+    st.markdown("""
+**What this tool does:**
+1. Merges multiple CSV files
+2. Parses course schedules and extracts time slots
+3. Converts to a structured JSON format
+
+**Expected CSV format:**
+- Course Code, Course Name, Credits, Faculty, Term, Schedule
+
+**Output JSON schema:**
+- Sections with course info, time slots, and metadata
+""")

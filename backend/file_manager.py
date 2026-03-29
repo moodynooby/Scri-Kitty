@@ -1,10 +1,9 @@
 """File management and cleanup backend service."""
 
 import time
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Optional
-from dataclasses import dataclass
-
 
 # Default TTL: 1 hour
 DEFAULT_TTL_SECONDS = 3600
@@ -26,7 +25,11 @@ class CleanupResult:
 class FileManager:
     """Manages temporary files and cleanup operations."""
 
-    def __init__(self, directories: dict[str, Path], ttl_seconds: int = DEFAULT_TTL_SECONDS):
+    def __init__(
+        self,
+        directories: dict[str, Path],
+        ttl_seconds: int = DEFAULT_TTL_SECONDS,
+    ):
         """Initialize the file manager.
 
         Args:

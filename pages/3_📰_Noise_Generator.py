@@ -1,106 +1,98 @@
 """Noise Generator tool page."""
 
-from pathlib import Path
 import tempfile
+from pathlib import Path
 
 import streamlit as st
 
-from backend.noise_generator import NoiseGenerator, MIN_DIMENSION, MAX_DIMENSION, MIN_QUALITY, MAX_QUALITY
+from backend.noise_generator import NoiseGenerator
 
-# Page configuration
+# Constants
+MIN_DIMENSION = 10
+MAX_DIMENSION = 2000
+MIN_QUALITY = 1
+MAX_QUALITY = 100
+
 st.set_page_config(
     page_title="Noise Generator - Scri-Kitty",
     page_icon="📰",
     layout="wide",
 )
 
-# Initialize session state
 if "generated_noise" not in st.session_state:
     st.session_state.generated_noise = None
 if "generator" not in st.session_state:
-    # Set up output directory for this session
     temp_base = Path(tempfile.gettempdir()) / "scri-kitty"
     output_dir = temp_base / "noise-outputs"
     st.session_state.generator = NoiseGenerator(output_dir)
 
-# Header
 st.title("📰 Noise Generator")
 st.markdown("Generate newspaper grain/noise textures")
 st.divider()
 
-# Back button
-if st.button("← Back to Home", use_container_width=False):
-    st.switch_page("app.py")
+col1, col2 = st.columns([1, 1], gap="large")
+
+with col1:
+    st.subheader("⚙️ Settings")
+
+    width = st.slider("Width (pixels)", MIN_DIMENSION, MAX_DIMENSION, 150)
+    height = st.slider("Height (pixels)", MIN_DIMENSION, MAX_DIMENSION, 150)
+    quality = st.slider("Quality", MIN_QUALITY, MAX_QUALITY, 60)
+
+    st.caption(f"Output: {width} × {height} px | Quality: {quality}%")
+
+with col2:
+    st.subheader("📋 Info")
+    st.info("""
+    **Use cases:**
+    - Add realistic newspaper texture
+    - Create vintage/retro effects
+    - Generate placeholder textures
+    - Simulate film grain
+    """)
 
 st.divider()
 
-# Parameters
-st.subheader("Generation Settings")
-
-col1, col2, col3 = st.columns(3)
-
-with col1:
-    width = st.slider(
-        "Width (pixels)",
-        min_value=MIN_DIMENSION,
-        max_value=MAX_DIMENSION,
-        value=150,
-        help="Horizontal dimension of the noise texture",
-    )
-
-with col2:
-    height = st.slider(
-        "Height (pixels)",
-        min_value=MIN_DIMENSION,
-        max_value=MAX_DIMENSION,
-        value=150,
-        help="Vertical dimension of the noise texture",
-    )
-
-with col3:
-    quality = st.slider(
-        "Quality",
-        min_value=MIN_QUALITY,
-        max_value=MAX_QUALITY,
-        value=60,
-        help="WebP compression quality (1-100)",
-    )
-
-# Display current settings
-st.caption(f"Output size: {width} × {height} pixels | Quality: {quality}%")
-
-# Generate button
 if st.button("🎲 Generate Noise Texture", type="primary", use_container_width=True):
-    with st.spinner("Generating noise texture..."):
-        result = st.session_state.generator.generate_noise_texture(width, height, quality)
-        
+    with st.status("Generating texture...") as status:
+        result = st.session_state.generator.generate_noise_texture(
+            width, height, quality
+        )
+
         if result.success:
             st.session_state.generated_noise = result
-            st.success(f"✅ Noise texture generated ({result.size / 1024:.1f} KB)")
+            status.update(label=f"✅ Generated: {width}×{height}", state="complete")
+            st.rerun()
         else:
-            st.error(f"❌ Generation failed: {result.error}")
+            status.update(label=f"❌ Failed: {result.error}", state="error")
+            st.error(result.error)
 
-# Display result
 if st.session_state.generated_noise:
     st.divider()
-    st.subheader("Generated Texture")
-    
+    st.subheader("📤 Result")
+
     result = st.session_state.generated_noise
-    noise_path = st.session_state.generator.get_texture_path(result.output_url.split("/")[-1])
-    
+    noise_path = st.session_state.generator.get_texture_path(
+        result.output_url.split("/")[-1]
+    )
+
     if noise_path:
-        col1, col2 = st.columns([2, 1])
-        
-        with col1:
-            st.image(noise_path, caption=f"Noise texture ({width} × {height})", use_container_width=True)
-        
-        with col2:
+        col_preview, col_download = st.columns([2, 1])
+
+        with col_preview:
+            st.image(
+                noise_path,
+                caption=f"Noise texture ({width} × {height})",
+                use_container_width=True,
+            )
+
+        with col_download:
             st.markdown("### Details")
-            st.markdown(f"- **Dimensions:** {width} × {height}")
-            st.markdown(f"- **Quality:** {quality}")
-            st.markdown(f"- **Size:** {result.size / 1024:.1f} KB")
-            st.markdown(f"- **Format:** WebP")
-            
+            st.markdown(f"**Dimensions:** {width} × {height}")
+            st.markdown(f"**Quality:** {quality}")
+            st.markdown(f"**Size:** {result.size / 1024:.1f} KB")
+            st.markdown("**Format:** WebP")
+
             with open(noise_path, "rb") as f:
                 st.download_button(
                     label="📥 Download",
@@ -110,17 +102,14 @@ if st.session_state.generated_noise:
                     use_container_width=True,
                 )
 
-# Info section
+if st.button("🔄 Generate Another", use_container_width=True):
+    st.session_state.generated_noise = None
+    st.rerun()
+
 st.divider()
 st.info("""
-**Use cases:**
-- Add realistic newspaper texture to designs
-- Create vintage/retro effects
-- Generate placeholder textures for testing
-- Simulate film grain in photos
-
 **Tips:**
 - Higher quality = larger file size
-- Typical newspaper grain: 100-200 pixels at 50-70% quality
-- WebP format provides good compression with minimal quality loss
+- Typical newspaper grain: 100-200px at 50-70% quality
+- WebP provides good compression
 """)

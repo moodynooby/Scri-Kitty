@@ -2,7 +2,7 @@ import csv
 import json
 import re
 from datetime import datetime
-from typing import List, Dict, Any, Optional
+from typing import Any, Dict, List, Optional
 
 
 def merge_csv_files(file_paths: List[str]) -> List[Dict[str, str]]:

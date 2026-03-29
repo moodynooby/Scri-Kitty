@@ -1,7 +1,6 @@
 """Scri-Kitty - Unified toolkit homepage."""
 
 import streamlit as st
-from pathlib import Path
 
 # Page configuration
 st.set_page_config(
@@ -60,11 +59,11 @@ st.markdown("""
 # Tool definitions
 TOOLS = [
     {
-        "id": "ppt-to-pdf",
-        "name": "PPT to PDF",
-        "description": "Convert PowerPoint and Word files to PDF format",
+        "id": "doc-converter",
+        "name": "Document Converter",
+        "description": "Convert documents (PDF, Word, Excel, PowerPoint)",
         "icon": "📄",
-        "page": "pages/1_📄_PPT_to_PDF.py",
+        "page": "pages/1_📄_Document_Converter.py",
     },
     {
         "id": "depixelize",
@@ -107,7 +106,9 @@ for idx, tool in enumerate(TOOLS):
         st.markdown(f"""
         <div class="tool-card">
             <h2 style="margin: 0; font-size: 2.5rem;">{tool['icon']}</h2>
-            <h3 style="margin: 0.5rem 0; color: var(--primary-color);">{tool['name']}</h3>
+            <h3 style="margin: 0.5rem 0; color: var(--primary-color);">
+                {tool['name']}
+            </h3>
             <p style="color: #666; font-size: 0.9rem;">{tool['description']}</p>
         </div>
         """, unsafe_allow_html=True)
@@ -123,6 +124,6 @@ col1, col2, col3 = st.columns(3)
 with col1:
     st.markdown("**🐱 Scri-Kitty**")
 with col2:
-    st.markdown("Unified Toolkit v0.2.0")
+    st.markdown("Unified Toolkit v0.3.0")
 with col3:
     st.markdown("Built with Streamlit")

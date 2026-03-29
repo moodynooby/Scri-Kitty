@@ -1,40 +1,49 @@
 """Shared configuration for Scri-Kitty tools."""
 
-from pathlib import Path
+import os
 import tempfile
+from pathlib import Path
 
+MAX_FILE_SIZE_CONVERTER = int(os.environ.get("MAX_FILE_SIZE_MB", 50)) * 1024 * 1024
+MAX_FILE_SIZE_DEPIX = 10 * 1024 * 1024
 
-# === File Processing Constants ===
+INPUT_FORMATS_CONVERTER = {
+    "docx",
+    "doc",
+    "odt",
+    "rtf",
+    "txt",
+    "html",
+    "htm",
+    "xml",
+    "xls",
+    "xlsx",
+    "ods",
+    "csv",
+    "ppt",
+    "pptx",
+    "odp",
+    "pdf",
+}
 
-# PPT to PDF
-MAX_FILE_SIZE_PPT = 500 * 1024 * 1024  # 500MB
-ALLOWED_EXTENSIONS_PPT = {'ppt', 'pptx', 'doc', 'docx'}
-PROCESS_TIMEOUT_SECONDS = 120
+ALLOWED_EXTENSIONS_DEPIX = {"png", "jpg", "jpeg", "webp"}
 
-# Depixelize
-MAX_FILE_SIZE_DEPIX = 10 * 1024 * 1024  # 10MB
-ALLOWED_EXTENSIONS_DEPIX = {'png', 'jpg', 'jpeg', 'webp'}
-
-# Noise Generator
 MIN_DIMENSION = 10
 MAX_DIMENSION = 2000
 MIN_QUALITY = 1
 MAX_QUALITY = 100
 
-# Cleanup
-CLEANUP_TTL_SECONDS = 3600  # 1 hour
+CLEANUP_TTL_SECONDS = 3600
 
-# Temp directories
 TEMP_BASE = Path(tempfile.gettempdir()) / "scri-kitty"
 
 TEMP_DIRS = {
-    "ppt_uploads": TEMP_BASE / "ppt-uploads",
-    "ppt_outputs": TEMP_BASE / "ppt-outputs",
+    "converter_uploads": TEMP_BASE / "converter-uploads",
+    "converter_outputs": TEMP_BASE / "converter-outputs",
     "depixelize_uploads": TEMP_BASE / "depixelize-uploads",
     "depixelize_outputs": TEMP_BASE / "depixelize-outputs",
     "noise_outputs": TEMP_BASE / "noise-outputs",
 }
 
-# Application info
 APP_NAME = "Scri-Kitty"
-APP_VERSION = "0.2.0"
+APP_VERSION = "0.3.0"

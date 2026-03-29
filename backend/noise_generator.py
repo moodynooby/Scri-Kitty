@@ -1,19 +1,12 @@
 """Noise generator backend service."""
 
 import uuid
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Optional
-from dataclasses import dataclass
 
-from PIL import Image
 import numpy as np
-
-
-# Constants
-MIN_DIMENSION = 10
-MAX_DIMENSION = 2000
-MIN_QUALITY = 1
-MAX_QUALITY = 100
+from PIL import Image
 
 
 @dataclass
@@ -53,14 +46,14 @@ class NoiseGenerator:
         Returns:
             Tuple of (is_valid, error_message)
         """
-        if not (MIN_DIMENSION <= width <= MAX_DIMENSION):
-            return False, f"Width must be between {MIN_DIMENSION} and {MAX_DIMENSION}"
+        if not (10 <= width <= 2000):
+            return False, "Width must be between 10 and 2000"
 
-        if not (MIN_DIMENSION <= height <= MAX_DIMENSION):
-            return False, f"Height must be between {MIN_DIMENSION} and {MAX_DIMENSION}"
+        if not (10 <= height <= 2000):
+            return False, "Height must be between 10 and 2000"
 
-        if not (MIN_QUALITY <= quality <= MAX_QUALITY):
-            return False, f"Quality must be between {MIN_QUALITY} and {MAX_QUALITY}"
+        if not (1 <= quality <= 100):
+            return False, "Quality must be between 1 and 100"
 
         return True, None
 

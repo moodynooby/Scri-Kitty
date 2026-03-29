@@ -8,14 +8,15 @@ A unified toolkit for everyday tasks, featuring a clean Streamlit interface with
 - 🔧 **Extensible Architecture** - Easy to add new tools as modular pages
 - 📱 **Responsive Design** - Works on desktop, tablet, and mobile
 - 🧹 **Auto Cleanup** - Temporary files automatically cleaned up after 1 hour
-
+WEBSITE - ![ST CLOUD](image.png)
 ## Available Tools
 
 | Tool | Description | Icon |
 |------|-------------|------|
-| 📄 PPT to PDF | Convert PowerPoint and Word files to PDF | `pages/1_📄_PPT_to_PDF.py` |
+| 📄 Document Converter | Convert between all document formats (PDF, Word, Excel, PowerPoint, etc.) | `pages/1_📄_Document_Converter.py` |
 | 🖼️ Depixelize | Recover text from pixelated images | `pages/2_🖼️_Depixelize.py` |
 | 📰 Noise Generator | Generate newspaper grain/noise textures | `pages/3_📰_Noise_Generator.py` |
+| 📊 CSV Merger | Merge and consolidate CSV files to JSON | `pages/4_📊_CSV_Merger.py` |
 
 ## Project Structure
 
@@ -44,7 +45,7 @@ Scri-Kitty/
 
 - Python 3.12+
 - uv (Python package manager)
-- LibreOffice (for PPT to PDF conversion)
+- LibreOffice (for document conversion)
 
 ### Installing LibreOffice
 
