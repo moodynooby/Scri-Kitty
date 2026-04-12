@@ -9,17 +9,16 @@ A unified toolkit for everyday tasks, featuring a clean Streamlit interface with
 - 📱 **Responsive Design** - Works on desktop, tablet, and mobile
 - 🧹 **Auto Cleanup** - Temporary files automatically cleaned up after 1 hour
 WEBSITE - ![ST CLOUD](image.png)
+
 ## Available Tools
 
 | Tool | Description | Icon |
-|------|-------------|------|
 | 📄 Document Converter | Convert between all document formats (PDF, Word, Excel, PowerPoint, etc.) | `pages/1_📄_Document_Converter.py` |
 | 📰 Noise Generator | Generate newspaper grain/noise textures | `pages/3_📰_Noise_Generator.py` |
 | 📊 CSV Merger | Merge and consolidate CSV files to JSON | `pages/4_📊_CSV_Merger.py` |
 
 ## Project Structure
 
-```
 Scri-Kitty/
 ├── app.py                          # Streamlit main dashboard
 ├── pages/                          # Tool pages (Streamlit multipage)
@@ -38,7 +37,6 @@ Scri-Kitty/
 ├── utils.py                        # Shared utilities
 ├── pyproject.toml
 └── README.md
-```
 
 ## Prerequisites
 
@@ -49,12 +47,14 @@ Scri-Kitty/
 ### Installing LibreOffice
 
 **Ubuntu/Debian:**
+
 ```bash
 sudo apt-get update
 sudo apt-get install libreoffice
 ```
 
 **macOS:**
+
 ```bash
 brew install libreoffice
 ```
@@ -65,11 +65,13 @@ Download from [LibreOffice Official Site](https://www.libreoffice.org/download/)
 ## Installation
 
 1. Navigate to the Scri-Kitty directory:
+
 ```bash
 cd Scri-Kitty
 ```
 
-2. Install dependencies using uv:
+1. Install dependencies using uv:
+
 ```bash
 uv sync
 ```
@@ -85,6 +87,7 @@ The app will open in your browser at `http://localhost:8501`
 ## Adding a New Tool
 
 1. **Create the backend service** in `backend/`:
+
 ```python
 # backend/my_tool.py
 from pathlib import Path
@@ -105,7 +108,8 @@ class MyToolProcessor:
         return MyResult(success=True, output="processed")
 ```
 
-2. **Create the page** in `pages/`:
+1. **Create the page** in `pages/`:
+
 ```python
 # pages/4_🔧_My_Tool.py
 import streamlit as st
@@ -125,7 +129,8 @@ if st.button("Process"):
         st.success("Done!")
 ```
 
-3. **Update the main dashboard** in `app.py`:
+1. **Update the main dashboard** in `app.py`:
+
 ```python
 TOOLS = [
     # ... existing tools ...
@@ -139,7 +144,8 @@ TOOLS = [
 ]
 ```
 
-4. **Add dependencies** to `pyproject.toml` if needed:
+1. **Add dependencies** to `pyproject.toml` if needed:
+
 ```toml
 dependencies = [
     "streamlit",
@@ -161,7 +167,7 @@ Edit `.streamlit/config.toml` to customize:
 
 ### Architecture
 
-```
+```none
 ┌─────────────────────────────────────────┐
 │           Streamlit Frontend            │
 │  (app.py + pages/*.py)                  │
@@ -191,21 +197,26 @@ Edit `.streamlit/config.toml` to customize:
 ## Troubleshooting
 
 ### LibreOffice not found (PPT to PDF)
+
 Ensure LibreOffice is installed and in PATH:
+
 ```bash
 libreoffice --version
 ```
 
 ### Import errors
+
 Make sure all dependencies are installed:
+
 ```bash
 uv sync
 ```
 
 ### Port already in use
+
 Change the port in `.streamlit/config.toml`:
+
 ```toml
 [server]
 port = 8502
 ```
-
