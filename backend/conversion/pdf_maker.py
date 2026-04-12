@@ -1,8 +1,8 @@
-"""PDF generation using WeasyPrint and ReportLab."""
+"""PDF generation using xhtml2pdf and ReportLab."""
 
 from pathlib import Path
 
-import weasyprint
+from xhtml2pdf import pisa
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import letter
 from reportlab.lib.styles import getSampleStyleSheet
@@ -12,8 +12,8 @@ from backend.conversion.base import ConversionResult
 
 STYLESHEET = """
 body {
-    font-family: 'DejaVu Sans', sans-serif;
-    font-size: 12px;
+    font-family: Helvetica, sans-serif;
+    font-size: 12pt;
     line-height: 1.5;
     margin: 1cm;
 }
@@ -56,27 +56,34 @@ blockquote {
 
 
 class PDFMaker:
-    """Pure Python PDF generation using WeasyPrint and ReportLab."""
+    """Pure Python PDF generation using xhtml2pdf and ReportLab."""
 
     def __init__(self, output_dir: Path):
         self.output_dir = output_dir
         self.output_dir.mkdir(parents=True, exist_ok=True)
 
     def from_html(self, html: str, output_name: str) -> ConversionResult:
-        """Generate PDF from HTML string using WeasyPrint."""
+        """Generate PDF from HTML string using xhtml2pdf."""
         try:
             full_html = (
                 f"<html><head><style>{STYLESHEET}</style></head>"
                 f"<body>{html}</body></html>"
             )
             output_path = self.output_dir / output_name
-            weasyprint.HTML(string=full_html).write_pdf(output_path)
-
-            if output_path.exists():
+            
+            with open(output_path, "w+b") as f:
+                pisa_status = pisa.CreatePDF(full_html, dest=f)
+            
+            if output_path.exists() and not pisa_status.err:
                 return ConversionResult(
                     success=True,
                     output_path=output_path,
                     output_name=output_name,
+                )
+            elif output_path.exists() and pisa_status.err:
+                return ConversionResult(
+                    success=False,
+                    error=f"PDF conversion errors occurred (error code: {pisa_status.err})",
                 )
             return ConversionResult(
                 success=False,
