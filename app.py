@@ -66,13 +66,6 @@ TOOLS = [
         "page": "pages/1_📄_Document_Converter.py",
     },
     {
-        "id": "depixelize",
-        "name": "Depixelize",
-        "description": "Recover text from pixelated images",
-        "icon": "🖼️",
-        "page": "pages/2_🖼️_Depixelize.py",
-    },
-    {
         "id": "noise-gen",
         "name": "Noise Generator",
         "description": "Generate newspaper grain/noise textures",

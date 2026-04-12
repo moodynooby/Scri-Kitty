@@ -14,7 +14,6 @@ WEBSITE - ![ST CLOUD](image.png)
 | Tool | Description | Icon |
 |------|-------------|------|
 | 📄 Document Converter | Convert between all document formats (PDF, Word, Excel, PowerPoint, etc.) | `pages/1_📄_Document_Converter.py` |
-| 🖼️ Depixelize | Recover text from pixelated images | `pages/2_🖼️_Depixelize.py` |
 | 📰 Noise Generator | Generate newspaper grain/noise textures | `pages/3_📰_Noise_Generator.py` |
 | 📊 CSV Merger | Merge and consolidate CSV files to JSON | `pages/4_📊_CSV_Merger.py` |
 

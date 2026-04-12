@@ -353,15 +353,6 @@ wheels = [
 ]
 
 [[package]]
-name = "depix"
-version = "1.0.2"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "pillow" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/95/36/c8f61c957ff4d6d83959e93c8260fe06020bcf9ab91c501a385d8a134001/depix-1.0.2.tar.gz", hash = "sha256:6499c6c6916948e000b06af00fc6f2bd6a708c5bd255a9751070d15a4e0d328b", size = 5524, upload-time = "2020-12-22T14:02:48.953Z" }
-
-[[package]]
 name = "et-xmlfile"
 version = "2.0.0"
 source = { registry = "https://pypi.org/simple" }
@@ -1503,7 +1494,6 @@ name = "scri-kitty"
 version = "0.3.0"
 source = { editable = "." }
 dependencies = [
-    { name = "depix" },
     { name = "fpdf2" },
     { name = "mammoth" },
     { name = "numpy" },
@@ -1529,7 +1519,6 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "depix", specifier = ">=1.0.2" },
     { name = "fpdf2", specifier = ">=2.7.0" },
     { name = "mammoth", specifier = ">=1.6.0" },
     { name = "numpy", specifier = ">=1.24.0" },
